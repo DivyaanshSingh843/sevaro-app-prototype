@@ -69,6 +69,16 @@
   }
   a.card:hover { transform: translateY(-2px); border-color: #93C5FD; }
   a.card:active { transform: scale(0.985); }
+  a.card.featured {
+    grid-column: span 2;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
+    color: #FFFFFF;
+    border-color: transparent;
+  }
+  a.card.featured .d { color: #CBD5E1; }
   .ic {
     width: 44px;
     height: 44px;
@@ -98,6 +108,7 @@
   }
   @media (max-width: 480px) {
     .grid { grid-template-columns: 1fr; }
+    a.card.featured { grid-column: span 1; flex-direction: column; align-items: flex-start; }
   }
 </style>
 </head>
@@ -107,10 +118,12 @@
   <p class="sub">Home appliance repair in 35 minutes. Tap any screen flow below to try the app.</p>
 
   <div class="grid">
-    <a class="card" href="onboarding.html">
-      <span class="ic" style="background:#DBEAFE">✨</span>
-      <span class="t">Get Started</span>
-      <span class="d">Splash screen, quick intro, phone login &amp; home address setup</span>
+    <a class="card featured" href="onboarding.html">
+      <span class="ic" style="background:rgba(255,255,255,0.16); flex-shrink:0;">✨</span>
+      <div>
+        <span class="t" style="display:block; margin-bottom:4px;">Get Started &amp; Login</span>
+        <span class="d">Splash screen, quick intro &amp; mandatory phone OTP login to enter Sevaro</span>
+      </div>
     </a>
 
     <a class="card" href="home.html">
@@ -141,12 +154,6 @@
       <span class="ic" style="background:#F3E8FF">👤</span>
       <span class="t">Account &amp; Safety</span>
       <span class="d">Profile, Safety &amp; SOS, 6-month warranties &amp; Society Pass</span>
-    </a>
-
-    <a class="card" href="firsttime.html">
-      <span class="ic" style="background:#CCFBF1">🌱</span>
-      <span class="t">New User View</span>
-      <span class="d">How the app looks for a first-time user with no past bookings</span>
     </a>
 
     <a class="card" href="notifications.html">
