@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sevaro — Track &amp; Pay</title>
+<link rel="stylesheet" href="sevaro-ui.css">
+<style>
+  .map-box {
+    height: 210px;
+    background: linear-gradient(155deg, #DBEAFE, #E2E8F0);
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+  }
+  .map-grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(#1E3A8A 1px, transparent 1px);
+    background-size: 16px 16px;
+    opacity: 0.2;
+  }
+  .map-route {
+    position: absolute;
+    left: 62px; top: 58px;
+    width: 196px; height: 84px;
+    border-bottom: 3px dashed var(--navy);
+    border-right: 3px dashed var(--navy);
+    border-bottom-right-radius: 28px;
+    opacity: 0.65;
+  }
+  .pin-home {
+    position: absolute; top: 34px; left: 26px;
+    background: #FFFFFF; border: 1px solid var(--line);
+    padding: 5px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 800;
+  }
+  .pin-tech {
+    position: absolute; bottom: 34px; right: 28px;
+    background: var(--navy); color: #FFFFFF;
+    padding: 6px 11px; border-radius: 999px;
+    font-size: 11px; font-weight: 800;
+    animation: bikeMove 3s ease-in-out infinite alternate;
+  }
+  @keyframes bikeMove {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(-22px, -10px); }
+  }
+  .qr-box {
+    width: 132px; height: 132px; margin: 10px auto;
+    border-radius: 18px; border: 2px solid var(--line);
+    background: repeating-linear-gradient(45deg, #0F172A 0, #0F172A 8px, #FFFFFF 8px, #FFFFFF 16px);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qr-inner {
+    background: #FFFFFF; padding: 8px 10px; border-radius: 10px;
+    font-size: 11px; font-weight: 800; color: var(--navy);
+  }
+</style>
+</head>
+<body>
+  <a class="hub-pill" href="index.html">← All Flows</a>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="statusbar">
+        <span class="time">09:41</span>
+        <div class="notch"></div>
+        <div class="status-icons"><span>5G</span><span>100%</span></div>
+      </div>
+
+      <div id="toast" class="app-toast"><span>✓</span><span id="toastTxt">Done</span></div>
+
+      <!-- STEP 1: ON THE WAY -->
+      <div id="tr_enroute" class="view on" style="top:50px;">
+        <div class="app-top solid">
+          <a class="back-btn" href="home.html">←</a>
+          <div class="app-top-title">
+            <h2>Technician On The Way</h2>
+            <p>Ceiling Fan Repair • Arriving in 11 mins</p>
+          </div>
+        </div>
+
+        <div class="scroll no-nav">
+          <div class="map-box">
+            <div class="map-grid"></div>
+            <div class="map-route"></div>
+            <div class="pin-home">📍 Flat 402</div>
+            <div class="pin-tech">🛵 Ramesh • 1.2 km</div>
+          </div>
+
+          <div class="pad" style="margin-top:-14px; position:relative; z-index:5;">
+            <div class="card">
+              <div style="display:flex; gap:12px; align-items:center;">
+                <div style="width:46px; height:46px; border-radius:50%; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px;">RK</div>
+                <div style="flex:1;">
+                  <div class="row-between">
+                    <strong style="font-size:15px;">Ramesh Kumar</strong>
+                    <span style="font-size:12px; font-weight:800; color:var(--orange);">⭐ 4.85</span>
+                  </div>
+                  <p style="font-size:11.5px; color:var(--muted);">Gupta Electronics • ID Verified ✓</p>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:12px;">
+                <button class="btn btn-outline btn-sm" style="flex:1;" onclick="openSheet('callSheet')">📞 Call Ramesh</button>
+                <a class="btn btn-red btn-sm" href="vault.html#sos">🚨 SOS</a>
+              </div>
+            </div>
+
+            <button class="btn btn-navy" onclick="goTr('tr_start')">Technician Arrived →</button>
+          </div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- STEP 2: AT YOUR DOOR (START OTP) -->
+      <div id="tr_start" class="view" style="top:50px;">
+        <div class="app-top">
+          <button class="back-btn" onclick="goTr('tr_enroute')">←</button>
+          <div class="app-top-title"><h2>Technician At Your Door</h2></div>
+        </div>
+
+        <div class="scroll no-nav pad">
+          <div class="card soft-green" style="text-align:center;">
+            <div style="font-size:32px; margin-bottom:4px;">🛡️</div>
+            <strong style="font-size:14px; color:#15803D;">Photo Verified at Door ✓</strong>
+            <p style="font-size:12px; color:var(--ink-soft); margin-top:3px;">We matched Ramesh’s live selfie before entry.</p>
+          </div>
+
+          <div class="otp-box">
+            <span style="font-size:11px; opacity:0.8;">SHARE START CODE TO BEGIN</span>
+            <div class="otp-code">8492</div>
+            <p style="font-size:11px; color:#94A3B8;">Only share after Ramesh steps inside.</p>
+          </div>
+
+          <button class="btn btn-navy" style="margin-top:8px;" onclick="goTr('tr_quote')">Technician Checked Appliance →</button>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- STEP 3: APPROVE REPAIR COST -->
+      <div id="tr_quote" class="view" style="top:50px;">
+        <div class="app-top">
+          <button class="back-btn" onclick="goTr('tr_start')">←</button>
+          <div class="app-top-title"><h2>Approve Repair Cost</h2></div>
+        </div>
+
+        <div class="scroll no-nav pad">
+          <div class="card soft-amber">
+            <strong style="font-size:13.5px; color:#B45309;">Issue Found: Weak Fan Capacitor</strong>
+            <p style="font-size:12px; color:#78350F; margin-top:4px;">New sealed genuine part scanned • Includes 6-month warranty.</p>
+          </div>
+
+          <div class="card">
+            <div class="row-between" style="font-size:13px; margin-bottom:8px;">
+              <span>Tibcon 2.5 µF Capacitor</span><strong>₹75</strong>
+            </div>
+            <div class="row-between" style="font-size:13px; margin-bottom:8px;">
+              <span>Fitting &amp; Oiling</span><strong>₹60</strong>
+            </div>
+            <div class="row-between" style="border-top:1px dashed var(--line); padding-top:9px;">
+              <strong style="font-size:14px;">Total to Pay</strong>
+              <strong style="font-size:18px; color:var(--navy);">₹135</strong>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline" style="flex:1;" onclick="goTr('tr_decline')">Not Now</button>
+            <button class="btn btn-green" style="flex:2;" onclick="goTr('tr_end')">✓ Approve ₹135</button>
+          </div>
+
+          <button onclick="openSheet('moreSheet')" style="width:100%; border:none; background:none; color:var(--muted); font-size:12px; font-weight:700; margin-top:14px; cursor:pointer;">
+            Other options (Workshop pickup / Part delay) ›
+          </button>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- STEP 4: REPAIR DONE & PAY -->
+      <div id="tr_end" class="view" style="top:50px;">
+        <div class="app-top">
+          <button class="back-btn" onclick="goTr('tr_quote')">←</button>
+          <div class="app-top-title"><h2>Repair Done! 🎉</h2></div>
+        </div>
+
+        <div class="scroll no-nav pad">
+          <div class="card soft-green" style="text-align:center;">
+            <strong style="font-size:13.5px; color:#15803D;">Tested &amp; Working Smoothly ✓</strong>
+          </div>
+
+          <div class="otp-box" style="background:#064E3B;">
+            <span style="font-size:11px; opacity:0.85;">SHARE FINISH CODE</span>
+            <div class="otp-code" style="color:#A7F3D0;">5109</div>
+            <p style="font-size:11px; color:#D1FAE5;">Share once you’ve checked the appliance.</p>
+          </div>
+
+          <div class="card">
+            <div class="row-between">
+              <strong style="font-size:14.5px;">Amount Paid: ₹135</strong>
+              <span class="pill pill-green">UPI / Cash</span>
+            </div>
+            <p style="font-size:11.5px; color:var(--muted); margin-top:4px;">6-Month Free Replacement Warranty is now active.</p>
+          </div>
+
+          <a class="btn btn-navy" href="vault.html">View Warranty Card →</a>
+          <button onclick="goTr('tr_damage')" style="width:100%; border:none; background:none; color:var(--danger); font-size:12px; font-weight:700; margin-top:14px; cursor:pointer;">
+            Report accidental damage during work
+          </button>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- SECONDARY EDGE CASES (Clean & Simple) -->
+      <div id="tr_decline" class="view" style="top:50px;">
+        <div class="app-top">
+          <button class="back-btn" onclick="goTr('tr_quote')">←</button>
+          <div class="app-top-title"><h2>Cancel Repair</h2></div>
+        </div>
+        <div class="scroll no-nav pad">
+          <div class="card">
+            <strong style="font-size:14px;">Pay Only Visit Charge</strong>
+            <p style="font-size:12px; color:var(--muted); margin-top:4px;">Since you chose not to repair right now, only the standard technician visit fee applies.</p>
+            <div class="row-between" style="border-top:1px dashed var(--line); margin-top:12px; padding-top:10px;">
+              <strong>Visit Charge</strong><strong style="font-size:17px; color:var(--navy);">₹99</strong>
+            </div>
+          </div>
+          <button class="btn btn-navy" onclick="openSheet('upiSheet')">Pay ₹99 via UPI QR</button>
+          <a class="btn btn-outline" style="margin-top:8px;" href="home.html">Back to Home</a>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <div id="tr_rare" class="view" style="top:50px;">
+        <div class="app-top">
+          <button class="back-btn" onclick="goTr('tr_quote')">←</button>
+          <div class="app-top-title"><h2>Part Order (24h)</h2></div>
+        </div>
+        <div class="scroll no-nav pad">
+          <div class="card soft-amber">
+            <strong style="font-size:14px; color:#B45309;">Special Part Needed</strong>
+            <p style="font-size:12px; color:#78350F; margin-top:4px;">This part isn’t in the regular kit. We’ll bring it from our wholesale store within 24 hours.</p>
+          </div>
+          <button class="btn btn-navy" onclick="showToast('Part booked! Ramesh will return tomorrow at 11 AM.')">Confirm Tomorrow 11 AM Visit</button>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <div id="tr_gatepass" class="view" style="top:50px;">
+        <div class="app-top">
+          <button class="back-btn" onclick="goTr('tr_quote')">←</button>
+          <div class="app-top-title"><h2>Workshop Pickup Slip</h2></div>
+        </div>
+        <div class="scroll no-nav pad">
+          <div class="card soft-purple">
+            <strong style="font-size:14px; color:#6B21A8;">Heavy Machine Repair Needed</strong>
+            <p style="font-size:12px; color:#581C87; margin-top:4px;">Motor will be taken to Gupta Electronics Workshop and returned within 24 hours.</p>
+          </div>
+          <div class="otp-box" style="background:#581C87;">
+            <span style="font-size:11px; opacity:0.85;">PICKUP HANDOVER CODE</span>
+            <div class="otp-code" style="color:#E9D5FF;">7319</div>
+            <p style="font-size:11px; color:#F3E8FF;">Share to record safe pickup of your fan motor.</p>
+          </div>
+          <button class="btn btn-navy" onclick="showToast('Pickup slip saved! 24h return timer started.')">Confirm Pickup</button>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <div id="tr_damage" class="view" style="top:50px;">
+        <div class="app-top">
+          <button class="back-btn" onclick="goTr('tr_end')">←</button>
+          <div class="app-top-title"><h2>Damage Protection</h2></div>
+        </div>
+        <div class="scroll no-nav pad">
+          <div class="card soft-red">
+            <strong style="font-size:14px; color:#B91C1C;">Accidental Damage Cover</strong>
+            <p style="font-size:12px; color:#991B1B; margin-top:4px;">If anything got damaged during repair, Sevaro covers 100% of the replacement cost.</p>
+          </div>
+          <div class="card">
+            <div class="row-between"><strong>Instant Claim Payout</strong><strong style="color:var(--emerald); font-size:16px;">₹450</strong></div>
+          </div>
+          <button class="btn btn-green" onclick="showToast('₹450 sent to your UPI account!')">Get Instant ₹450 Credit</button>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- More Options Sheet -->
+      <div id="moreSheet" class="sheet-layer">
+        <div class="sheet-bd" onclick="closeSheet('moreSheet')"></div>
+        <div class="sheet-panel">
+          <div class="sheet-grab"></div>
+          <div class="sheet-head"><h3>Other Situations</h3><button class="back-btn" style="width:30px;height:30px;font-size:13px;" onclick="closeSheet('moreSheet')">✕</button></div>
+          <div class="sheet-body" style="display:flex; flex-direction:column; gap:8px;">
+            <button class="btn btn-outline" onclick="closeSheet('moreSheet'); goTr('tr_gatepass')">📦 Workshop Pickup Slip (Motor Rewinding)</button>
+            <button class="btn btn-outline" onclick="closeSheet('moreSheet'); goTr('tr_rare')">⏳ Part Out of Stock (24h Order)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Masked Call Sheet -->
+      <div id="callSheet" class="sheet-layer">
+        <div class="sheet-bd" onclick="closeSheet('callSheet')"></div>
+        <div class="sheet-panel">
+          <div class="sheet-grab"></div>
+          <div class="sheet-head"><h3>Call Ramesh Safely</h3><button class="back-btn" style="width:30px;height:30px;font-size:13px;" onclick="closeSheet('callSheet')">✕</button></div>
+          <div class="sheet-body" style="text-align:center;">
+            <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Your personal phone number stays completely hidden.</p>
+            <button class="btn btn-navy" onclick="closeSheet('callSheet'); showToast('Calling Ramesh via private number...')">📞 Call Now</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPI QR Sheet -->
+      <div id="upiSheet" class="sheet-layer">
+        <div class="sheet-bd" onclick="closeSheet('upiSheet')"></div>
+        <div class="sheet-panel">
+          <div class="sheet-grab"></div>
+          <div class="sheet-head"><h3>Pay ₹99 via UPI</h3><button class="back-btn" style="width:30px;height:30px;font-size:13px;" onclick="closeSheet('upiSheet')">✕</button></div>
+          <div class="sheet-body" style="text-align:center;">
+            <div class="qr-box"><div class="qr-inner">SEVARO UPI<br>₹99</div></div>
+            <button class="btn btn-green" style="margin-top:8px;" onclick="closeSheet('upiSheet'); showToast('₹99 paid! Booking closed.')">✓ Done</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  function goTr(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+    document.getElementById(id).classList.add('on');
+  }
+  function openSheet(id) { document.getElementById(id).classList.add('open'); }
+  function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastTxt').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>

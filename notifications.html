@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sevaro — Alerts &amp; Updates</title>
+<link rel="stylesheet" href="sevaro-ui.css">
+<style>
+  .sec { margin-top: 18px; }
+  .sec-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
+
+  .stage {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    height: 196px;
+    padding: 12px;
+  }
+  .skel-ln { height: 11px; border-radius: 6px; background: #E2E8F0; margin-bottom: 9px; }
+  .skel-row { display: flex; gap: 8px; margin-top: 10px; }
+  .skel-row div { flex: 1; height: 52px; border-radius: 14px; background: #EFF6FF; }
+
+  .n-toast {
+    position: absolute; left: 12px; right: 12px; top: 12px;
+    background: #0F172A; color: #fff;
+    border-radius: 16px; padding: 11px 12px;
+    display: flex; align-items: center; gap: 10px;
+    transform: translateY(-135%); opacity: 0;
+    transition: transform 0.45s cubic-bezier(0.22,0.9,0.3,1.2), opacity 0.3s;
+  }
+  .n-toast.in { transform: translateY(0); opacity: 1; }
+
+  .popb {
+    position: absolute; left: 10px; right: 10px; bottom: 10px;
+    background: #FFFFFF; border: 1px solid var(--line);
+    border-radius: 18px; padding: 12px;
+    transform: translateY(135%); opacity: 0;
+    transition: transform 0.45s cubic-bezier(0.22,0.9,0.3,1.15), opacity 0.3s;
+  }
+  .popb.in { transform: translateY(0); opacity: 1; }
+
+  .lock-stage {
+    border-radius: 20px;
+    padding: 16px 12px;
+    background: linear-gradient(165deg, #0F172A 0%, #1E3A8A 100%);
+    color: #FFFFFF;
+  }
+  .lock-item {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 11px 12px;
+    margin-top: 8px;
+  }
+  .replay {
+    border: none;
+    background: #EFF6FF;
+    color: var(--navy);
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    margin-top: 8px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <a class="hub-pill" href="index.html">← All Flows</a>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="statusbar">
+        <span class="time">09:41</span>
+        <div class="notch"></div>
+        <div class="status-icons"><span>5G</span><span>100%</span></div>
+      </div>
+
+      <div class="app-top">
+        <a class="back-btn" href="home.html">←</a>
+        <div class="app-top-title">
+          <h1>Alerts &amp; Updates</h1>
+          <p>How updates look on your phone</p>
+        </div>
+      </div>
+
+      <div class="scroll no-nav pad">
+        <!-- 1. In-App Toast -->
+        <div class="sec" style="margin-top:4px;">
+          <div class="sec-title">1. While Using the App</div>
+          <div class="stage">
+            <div class="skel-ln" style="width:55%;"></div>
+            <div class="skel-ln" style="width:85%;"></div>
+            <div class="skel-row"><div></div><div></div></div>
+            <div id="nToast" class="n-toast in">
+              <span style="font-size:20px;">🛵</span>
+              <div style="flex:1;">
+                <strong style="display:block; font-size:12px; color:#38BDF8;">Ramesh is on the way</strong>
+                <span style="font-size:11px; color:#CBD5E1;">Arriving in 11 mins</span>
+              </div>
+              <span style="font-size:10px; color:#94A3B8;">now</span>
+            </div>
+          </div>
+          <button class="replay" onclick="replayToast()">↻ Replay</button>
+        </div>
+
+        <!-- 2. Push Banner -->
+        <div class="sec">
+          <div class="sec-title">2. Quick Action Banner</div>
+          <div class="stage" style="background:#EFF6FF;">
+            <div class="skel-ln" style="width:45%; background:#CBD5E1;"></div>
+            <div class="skel-ln" style="width:75%; background:#CBD5E1;"></div>
+            <div id="nPop" class="popb in">
+              <div class="row-between" style="font-size:10.5px; color:var(--muted); font-weight:800;">
+                <span>⚡ SEVARO</span><span>now</span>
+              </div>
+              <strong style="display:block; font-size:13.5px; margin-top:4px;">Ramesh is at your door!</strong>
+              <p style="font-size:12px; color:var(--ink-soft); margin-top:2px;">Share Start Code <b>8492</b> once he enters.</p>
+              <div style="display:flex; gap:8px; margin-top:10px;">
+                <a class="btn btn-outline btn-sm" style="flex:1;" href="tracking.html">Track</a>
+                <a class="btn btn-navy btn-sm" style="flex:1;" href="tracking.html">See Code</a>
+              </div>
+            </div>
+          </div>
+          <button class="replay" onclick="replayPop()">↻ Replay</button>
+        </div>
+
+        <!-- 3. Lock Screen -->
+        <div class="sec">
+          <div class="sec-title">3. Lock Screen Alerts</div>
+          <div class="lock-stage">
+            <div style="text-align:center; margin-bottom:10px;">
+              <div style="font-size:28px; font-weight:800;">09:41</div>
+              <div style="font-size:11px; color:#BAE6FD;">Friday, 11 December</div>
+            </div>
+            <div class="lock-item">
+              <div class="row-between" style="font-size:10px; color:#BAE6FD; font-weight:700;"><span>⚡ SEVARO</span><span>2m ago</span></div>
+              <strong style="display:block; font-size:13px; margin-top:2px;">Repair Bill Ready: ₹135</strong>
+              <p style="font-size:11.5px; color:#E2E8F0; margin-top:2px;">Tap to approve fan capacitor change</p>
+            </div>
+            <div class="lock-item">
+              <div class="row-between" style="font-size:10px; color:#BAE6FD; font-weight:700;"><span>⚡ SEVARO</span><span>12m ago</span></div>
+              <strong style="display:block; font-size:13px; margin-top:2px;">Ramesh is on the way</strong>
+              <p style="font-size:11.5px; color:#E2E8F0; margin-top:2px;">Arriving at Flat 402 in 11 mins</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+
+<script>
+  function replayToast() {
+    const el = document.getElementById('nToast');
+    el.classList.remove('in');
+    setTimeout(() => el.classList.add('in'), 180);
+  }
+  function replayPop() {
+    const el = document.getElementById('nPop');
+    el.classList.remove('in');
+    setTimeout(() => el.classList.add('in'), 180);
+  }
+</script>
+</body>
+</html>

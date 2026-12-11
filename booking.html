@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sevaro — Book a Repair</title>
+<link rel="stylesheet" href="sevaro-ui.css">
+<style>
+  .chip-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
+  .chip {
+    border: 1.5px solid var(--line);
+    background: #FFFFFF;
+    color: var(--ink-soft);
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chip.on { border-color: var(--navy); background: #EFF6FF; color: var(--navy); }
+  .fault-card {
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    cursor: pointer;
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    padding: 14px;
+    background: #FFFFFF;
+    margin-bottom: 10px;
+  }
+  .fault-card.on { border-color: var(--navy); background: #F8FAFF; }
+  .fault-card input { margin-top: 3px; accent-color: var(--navy); }
+  .sticky-cta {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+    padding: 12px 18px 26px;
+    z-index: 15;
+  }
+  .media-slot {
+    border: 2px dashed #93C5FD;
+    background: #EFF6FF;
+    border-radius: 18px;
+    padding: 18px;
+    text-align: center;
+    cursor: pointer;
+    margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+  <a class="hub-pill" href="index.html">← All Flows</a>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="statusbar">
+        <span class="time">09:41</span>
+        <div class="notch"></div>
+        <div class="status-icons"><span>5G</span><span>100%</span></div>
+      </div>
+
+      <!-- STEP 1: WHAT'S THE ISSUE? -->
+      <div id="bk_diag" class="view on" style="top:50px;">
+        <div class="app-top">
+          <a class="back-btn" href="home.html">←</a>
+          <div class="step-prog"><i style="width:25%;"></i></div>
+          <span class="step-count">1 / 4</span>
+        </div>
+
+        <div class="scroll pad" style="padding-bottom:130px;">
+          <div class="row-between" style="margin-bottom:12px;">
+            <div>
+              <h1 id="diagTitle" style="font-size:21px; font-weight:800;">Ceiling Fan Repair</h1>
+              <p style="font-size:12.5px; color:var(--muted);">Select the issue to see fixed price</p>
+            </div>
+            <span id="diagIcon" style="font-size:34px;">🌀</span>
+          </div>
+
+          <div id="subTypeChips" class="chip-row"></div>
+          <div id="faultList"></div>
+
+          <p style="font-size:11.5px; color:#0F766E; font-weight:700; text-align:center; margin-top:6px;">
+            ✓ ₹99 visit charge is adjusted into your final bill
+          </p>
+        </div>
+
+        <div class="sticky-cta">
+          <div class="row-between" style="margin-bottom:8px;">
+            <span style="font-size:12px; color:var(--muted); font-weight:700;">Estimated Total</span>
+            <strong id="stickyPrice" style="font-size:19px; color:var(--navy);">₹135</strong>
+          </div>
+          <button class="btn btn-navy" onclick="goStep('bk_evidence')">Continue →</button>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- STEP 2: PHOTO & BILL SUMMARY -->
+      <div id="bk_evidence" class="view" style="top:50px;">
+        <div class="app-top">
+          <button class="back-btn" onclick="goStep('bk_diag')">←</button>
+          <div class="step-prog"><i style="width:50%;"></i></div>
+          <span class="step-count">2 / 4</span>
+        </div>
+
+        <div class="scroll pad" style="padding-bottom:110px;">
+          <h2 style="font-size:20px; font-weight:800; margin-bottom:4px;">Photo &amp; Price Summary</h2>
+          <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Adding a quick photo helps the technician bring the right part.</p>
+
+          <div class="media-slot" onclick="toggleMedia()">
+            <div style="font-size:30px; margin-bottom:6px;">📸</div>
+            <strong id="mediaTitle" style="font-size:13px; color:var(--navy);">Photo Attached (Tap to change)</strong>
+            <p id="mediaSub" style="font-size:11px; color:var(--muted); margin-top:3px;">appliance_photo.jpg • Optional</p>
+          </div>
+
+          <div class="card">
+            <strong style="display:block; font-size:13.5px; margin-bottom:10px;">Fixed Rate Summary</strong>
+            <div class="row-between" style="font-size:12.5px; margin-bottom:7px;">
+              <span id="qPartName" style="color:var(--muted);">Spare Part</span>
+              <strong id="qPartPrice">₹75</strong>
+            </div>
+            <div class="row-between" style="font-size:12.5px; margin-bottom:7px;">
+              <span style="color:var(--muted);">Technician Service Charge</span>
+              <strong id="qLaborPrice">₹60</strong>
+            </div>
+            <div class="row-between" style="font-size:12.5px; margin-bottom:9px;">
+              <span style="color:var(--purple); font-weight:700;">Society Pass (10% off part)</span>
+              <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-size:12px; font-weight:800; color:var(--purple);">
+                <input id="passToggle" type="checkbox" checked onchange="renderQuote()"> Applied
+              </label>
+            </div>
+            <div class="row-between" style="border-top:1px dashed var(--line); padding-top:9px;">
+              <strong style="font-size:14px;">Total Payable After Work</strong>
+              <strong id="qTotal" style="font-size:18px; color:var(--navy);">₹128</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="sticky-cta">
+          <button class="btn btn-navy" onclick="goStep('bk_schedule')">Choose Time &amp; Address →</button>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- STEP 3: ADDRESS & TIME -->
+      <div id="bk_schedule" class="view" style="top:50px;">
+        <div class="app-top">
+          <button class="back-btn" onclick="goStep('bk_evidence')">←</button>
+          <div class="step-prog"><i style="width:75%;"></i></div>
+          <span class="step-count">3 / 4</span>
+        </div>
+
+        <div class="scroll pad" style="padding-bottom:110px;">
+          <h2 style="font-size:20px; font-weight:800; margin-bottom:12px;">Where &amp; When?</h2>
+
+          <div class="card soft-blue">
+            <span class="lbl" style="color:var(--navy);">Service Address</span>
+            <strong style="font-size:14px; display:block;">Flat 402, Tower B, Prateek Fedora</strong>
+            <p style="font-size:12px; color:var(--ink-soft); margin-top:2px;">Sector 62, Noida</p>
+          </div>
+
+          <div class="card">
+            <span class="lbl">When should the technician arrive?</span>
+            <label class="fault-card on" style="margin-bottom:8px;" onclick="pickSpeed('instant', this)">
+              <input type="radio" name="spd" checked>
+              <div>
+                <strong style="font-size:13px; color:var(--orange);">⚡ Right Now (Within 35 mins)</strong>
+                <p style="font-size:11px; color:var(--muted); margin-top:2px;">Nearest verified technician comes immediately</p>
+              </div>
+            </label>
+            <label class="fault-card" style="margin-bottom:0;" onclick="pickSpeed('schedule', this)">
+              <input type="radio" name="spd">
+              <div>
+                <strong style="font-size:13px;">📅 Pick Another Time</strong>
+                <p style="font-size:11px; color:var(--muted); margin-top:2px;">Choose an evening or tomorrow slot</p>
+              </div>
+            </label>
+
+            <div id="slotChips" class="chip-row" style="margin-top:12px; margin-bottom:0; display:none;">
+              <button class="chip on" onclick="pickSlot(this)">Today 5–7 PM</button>
+              <button class="chip" onclick="pickSlot(this)">Today 7–9 PM</button>
+              <button class="chip" onclick="pickSlot(this)">Tomorrow 10–12 PM</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sticky-cta">
+          <button class="btn btn-orange" onclick="startRadar()">Find Technician Now →</button>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- STEP 4: FINDING TECHNICIAN -->
+      <div id="bk_radar" class="view" style="top:50px;">
+        <div class="app-top">
+          <button class="back-btn" onclick="goStep('bk_schedule')">←</button>
+          <div class="step-prog"><i style="width:100%;"></i></div>
+          <span class="step-count">4 / 4</span>
+        </div>
+
+        <div class="scroll pad" style="text-align:center;">
+          <div class="radar">
+            <div class="radar-wave"></div>
+            <div class="radar-wave w2"></div>
+            <span style="font-size:36px; z-index:2;">👨‍🔧</span>
+          </div>
+
+          <h2 id="radarTitle" style="font-size:20px; font-weight:800; margin-top:8px;">Finding a technician nearby...</h2>
+          <p id="radarSub" style="font-size:12.5px; color:var(--muted); margin-top:5px; line-height:1.5;">Checking 4 verified technicians within 3 km of Sector 62.</p>
+
+          <div class="card" style="text-align:left; margin-top:18px;">
+            <div class="row-between" style="font-size:12.5px;">
+              <span style="color:var(--muted);">Technician Status</span>
+              <strong id="radarTimer" style="color:var(--orange);">Connecting...</strong>
+            </div>
+          </div>
+
+          <a class="btn btn-green" style="margin-top:6px;" href="tracking.html">Track Ramesh Kumar →</a>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  const CATALOG = {
+    fan: {
+      title: 'Ceiling Fan Repair', icon: '🌀',
+      chips: ['Ceiling Fan', 'Exhaust Fan', 'Pedestal Fan'],
+      faults: [
+        { name: 'Fan spinning slowly', part: 'New Capacitor', p: 75, l: 60 },
+        { name: 'Loud noise / jammed blade', part: 'Bearing Set', p: 120, l: 120 },
+        { name: 'Fan not turning on at all', part: 'Motor Coil Rewind', p: 450, l: 350 }
+      ]
+    },
+    cooler: {
+      title: 'Air Cooler Repair', icon: '❄️',
+      chips: ['Desert Cooler', 'Tower Cooler', 'Window Cooler'],
+      faults: [
+        { name: 'Water pump not working', part: '18W Water Pump', p: 180, l: 110 },
+        { name: 'Cooling pads smell / old', part: 'Honeycomb Pad Set', p: 420, l: 130 },
+        { name: 'Air swing stopped', part: 'Swing Motor', p: 140, l: 90 }
+      ]
+    },
+    ro: {
+      title: 'RO Purifier Service', icon: '💧',
+      chips: ['Kent', 'Aquaguard', 'Pureit', 'Livpure'],
+      faults: [
+        { name: 'Very slow or no water', part: 'Pre-Filter Set', p: 320, l: 150 },
+        { name: 'Water leaking continuously', part: 'Auto Cut-off Valve', p: 230, l: 120 },
+        { name: 'Red light / beep alarm', part: 'UV Lamp', p: 190, l: 90 },
+        { name: 'Full yearly filter change', part: '4-Filter Service Kit', p: 999, l: 300 }
+      ]
+    },
+    wm: {
+      title: 'Washing Machine Repair', icon: '🧺',
+      chips: ['Front Load', 'Top Load', 'Semi-Auto'],
+      faults: [
+        { name: 'Dryer not spinning', part: 'Spin Switch / Capacitor', p: 240, l: 180 },
+        { name: 'Shaking & loud noise', part: 'Drum Shock Rods', p: 580, l: 270 },
+        { name: 'Water not draining out', part: 'Drain Pump', p: 490, l: 220 }
+      ]
+    },
+    mixer: {
+      title: 'Mixer Grinder Repair', icon: '🥤',
+      chips: ['3-Jar Mixer', 'Juicer Mixer'],
+      faults: [
+        { name: 'Jar coupler broken', part: 'Heavy Coupler Set', p: 90, l: 90 },
+        { name: 'Motor sparking / weak', part: 'Carbon Brush Pair', p: 110, l: 110 }
+      ]
+    },
+    geyser: {
+      title: 'Water Geyser Repair', icon: '♨️',
+      chips: ['Storage Geyser', 'Instant Geyser'],
+      faults: [
+        { name: 'Water not heating', part: 'Copper Heating Coil', p: 380, l: 180 },
+        { name: 'Power trips / auto cut-off issue', part: 'Thermostat', p: 220, l: 130 }
+      ]
+    },
+    fridge: {
+      title: 'Refrigerator Repair', icon: '🧊',
+      chips: ['Single Door', 'Double Door'],
+      faults: [
+        { name: 'Fridge not cooling', part: 'Compressor Relay', p: 280, l: 190 },
+        { name: 'Too much ice in freezer', part: 'Defrost Heater', p: 390, l: 210 }
+      ]
+    },
+    microwave: {
+      title: 'Microwave Repair', icon: '🍳',
+      chips: ['Solo', 'Grill / Convection'],
+      faults: [
+        { name: 'Light is on, not heating', part: 'Fuse & Diode', p: 340, l: 220 },
+        { name: 'Buttons not working', part: 'Touchpad Panel', p: 480, l: 200 }
+      ]
+    },
+    inverter: {
+      title: 'Inverter / UPS Service', icon: '🔋',
+      chips: ['Single Battery', 'Double Battery'],
+      faults: [
+        { name: 'No power backup', part: 'Fuse & Terminal Fix', p: 160, l: 140 },
+        { name: 'Battery water & checkup', part: 'Distilled Water Top-up', p: 180, l: 150 }
+      ]
+    },
+    iron: {
+      title: 'Electric Iron Repair', icon: '👔',
+      chips: ['Dry Iron', 'Steam Iron'],
+      faults: [
+        { name: 'No power / wire cut', part: 'Heavy Power Cord', p: 130, l: 80 },
+        { name: 'Not heating properly', part: 'Thermostat', p: 150, l: 100 }
+      ]
+    },
+    switchboard: {
+      title: 'Switches & MCB', icon: '🔌',
+      chips: ['Room Switchboard', 'Main MCB Box'],
+      faults: [
+        { name: 'Power socket sparking', part: '16A Power Socket', p: 180, l: 110 },
+        { name: 'MCB tripping again & again', part: 'New 32A MCB', p: 240, l: 140 }
+      ]
+    },
+    bundle: {
+      title: 'Home Combo Pack', icon: '📦',
+      chips: ['Summer Pack', 'Safety Check'],
+      faults: [
+        { name: '3 Ceiling Fans + 1 Cooler Service', part: 'Capacitor & Cleaning', p: 220, l: 280 },
+        { name: 'Full Home Wiring & Earthing Check', part: 'Safety Inspection', p: 0, l: 299 }
+      ]
+    }
+  };
+
+  let curCat = 'fan';
+  let curFaultIdx = 0;
+  let mediaAttached = true;
+  let radarInterval = null;
+
+  function initBooking() {
+    const params = new URLSearchParams(location.search);
+    const cat = params.get('cat');
+    if (cat && CATALOG[cat]) curCat = cat;
+
+    const data = CATALOG[curCat];
+    document.getElementById('diagTitle').textContent = data.title;
+    document.getElementById('diagIcon').textContent = data.icon;
+    document.getElementById('subTypeChips').innerHTML = data.chips
+      .map((c, i) => `<button class="chip ${i===0?'on':''}" onclick="pickChip(this)">${c}</button>`)
+      .join('');
+    renderFaults();
+  }
+
+  function pickChip(el) {
+    el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+    el.classList.add('on');
+  }
+
+  function renderFaults() {
+    const faults = CATALOG[curCat].faults;
+    document.getElementById('faultList').innerHTML = faults.map((f, i) => `
+      <label class="fault-card ${i === curFaultIdx ? 'on' : ''}" onclick="selectFault(${i})">
+        <input type="radio" name="fault" ${i === curFaultIdx ? 'checked' : ''}>
+        <div style="flex:1;">
+          <div class="row-between">
+            <strong style="font-size:13px;">${f.name}</strong>
+            <strong style="font-size:13.5px; color:var(--navy);">₹${f.p + f.l}</strong>
+          </div>
+          <p style="font-size:11px; color:var(--muted); margin-top:3px;">${f.part} (₹${f.p}) + Service (₹${f.l})</p>
+        </div>
+      </label>
+    `).join('');
+    renderQuote();
+  }
+
+  function selectFault(idx) { curFaultIdx = idx; renderFaults(); }
+
+  function renderQuote() {
+    const f = CATALOG[curCat].faults[curFaultIdx];
+    const pass = document.getElementById('passToggle').checked;
+    const disc = pass ? Math.round(f.p * 0.1) : 0;
+    const total = (f.p - disc) + f.l;
+    document.getElementById('stickyPrice').textContent = `₹${f.p + f.l}`;
+    document.getElementById('qPartName').textContent = f.part;
+    document.getElementById('qPartPrice').textContent = `₹${f.p}`;
+    document.getElementById('qLaborPrice').textContent = `₹${f.l}`;
+    document.getElementById('qTotal').textContent = `₹${total}`;
+  }
+
+  function toggleMedia() {
+    mediaAttached = !mediaAttached;
+    document.getElementById('mediaTitle').textContent = mediaAttached ? 'Photo Attached (Tap to change)' : 'Tap to Add Photo or 5s Video';
+    document.getElementById('mediaSub').textContent = mediaAttached ? 'appliance_photo.jpg • Optional' : 'Helps technician carry the exact part';
+  }
+
+  function pickSpeed(type, label) {
+    label.parentElement.querySelectorAll('.fault-card').forEach(c => c.classList.remove('on'));
+    label.classList.add('on');
+    document.getElementById('slotChips').style.display = type === 'schedule' ? 'flex' : 'none';
+  }
+
+  function pickSlot(btn) {
+    btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+    btn.classList.add('on');
+  }
+
+  function goStep(id) {
+    if (id !== 'bk_radar' && radarInterval) { clearInterval(radarInterval); radarInterval = null; }
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+    document.getElementById(id).classList.add('on');
+  }
+
+  function startRadar() {
+    goStep('bk_radar');
+    let t = 5;
+    document.getElementById('radarTitle').textContent = 'Finding a technician nearby...';
+    document.getElementById('radarSub').textContent = 'Checking 4 verified technicians within 3 km of Sector 62.';
+    document.getElementById('radarTimer').textContent = 'Connecting...';
+    if (radarInterval) clearInterval(radarInterval);
+    radarInterval = setInterval(() => {
+      t--;
+      if (t <= 2) {
+        document.getElementById('radarTitle').textContent = 'Ramesh Kumar accepted!';
+        document.getElementById('radarSub').textContent = '1.2 km away • Arriving at Flat 402 in 11 minutes.';
+        document.getElementById('radarTimer').textContent = 'Confirmed ✓';
+        clearInterval(radarInterval);
+      }
+    }, 600);
+  }
+
+  window.addEventListener('DOMContentLoaded', initBooking);
+</script>
+</body>
+</html>
