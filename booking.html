@@ -162,38 +162,38 @@
           </div>
 
           <div class="card">
-            <span class="lbl">When should the technician arrive?</span>
-            <label class="fault-card on" style="margin-bottom:8px;" onclick="pickSpeed('instant', this)">
+            <span class="lbl">Choose Visit Day &amp; Time Slot</span>
+            <label class="fault-card on" style="margin-bottom:8px;" onclick="pickDay('today', this)">
               <input type="radio" name="spd" checked>
               <div>
-                <strong style="font-size:13px; color:var(--orange);">⚡ Right Now (Within 35 mins)</strong>
-                <p style="font-size:11px; color:var(--muted); margin-top:2px;">Nearest verified technician comes immediately</p>
+                <strong style="font-size:13px; color:var(--navy);">📦 Same-Day Visit (Today)</strong>
+                <p style="font-size:11px; color:var(--muted); margin-top:2px;">Technician calls you before arriving at your door</p>
               </div>
             </label>
-            <label class="fault-card" style="margin-bottom:0;" onclick="pickSpeed('schedule', this)">
+            <label class="fault-card" style="margin-bottom:0;" onclick="pickDay('tomorrow', this)">
               <input type="radio" name="spd">
               <div>
-                <strong style="font-size:13px;">📅 Pick Another Time</strong>
-                <p style="font-size:11px; color:var(--muted); margin-top:2px;">Choose an evening or tomorrow slot</p>
+                <strong style="font-size:13px;">📅 Schedule for Tomorrow</strong>
+                <p style="font-size:11px; color:var(--muted); margin-top:2px;">Pick your preferred morning or evening window</p>
               </div>
             </label>
 
-            <div id="slotChips" class="chip-row" style="margin-top:12px; margin-bottom:0; display:none;">
-              <button class="chip on" onclick="pickSlot(this)">Today 5–7 PM</button>
-              <button class="chip" onclick="pickSlot(this)">Today 7–9 PM</button>
-              <button class="chip" onclick="pickSlot(this)">Tomorrow 10–12 PM</button>
+            <div id="slotChips" class="chip-row" style="margin-top:12px; margin-bottom:0;">
+              <button class="chip" onclick="pickSlot(this)">10 AM – 1 PM</button>
+              <button class="chip on" onclick="pickSlot(this)">2 PM – 5 PM</button>
+              <button class="chip" onclick="pickSlot(this)">5 PM – 8 PM</button>
             </div>
           </div>
         </div>
 
         <div class="sticky-cta">
-          <button class="btn btn-orange" onclick="startRadar()">Find Technician Now →</button>
+          <button class="btn btn-orange" onclick="confirmOrder()">Confirm Booking →</button>
         </div>
         <div class="home-indicator"></div>
       </div>
 
-      <!-- STEP 4: FINDING TECHNICIAN -->
-      <div id="bk_radar" class="view" style="top:50px;">
+      <!-- STEP 4: BOOKING CONFIRMED (ORDER DELIVERY STYLE) -->
+      <div id="bk_confirmed" class="view" style="top:50px;">
         <div class="app-top">
           <button class="back-btn" onclick="goStep('bk_schedule')">←</button>
           <div class="step-prog"><i style="width:100%;"></i></div>
@@ -201,23 +201,17 @@
         </div>
 
         <div class="scroll pad" style="text-align:center;">
-          <div class="radar">
-            <div class="radar-wave"></div>
-            <div class="radar-wave w2"></div>
-            <span style="font-size:36px; z-index:2;">👨‍🔧</span>
+          <div style="width:74px; height:74px; border-radius:24px; background:#16A34A; color:#fff; display:flex; align-items:center; justify-content:center; font-size:36px; margin:12px auto 14px;">✓</div>
+          <span class="pill pill-green">ORDER #SVR-8819 CONFIRMED</span>
+          <h2 style="font-size:21px; font-weight:800; margin-top:8px;">Booking Confirmed!</h2>
+          <p id="confSub" style="font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.5;">Scheduled for Today, 2 PM – 5 PM at Flat 402.</p>
+
+          <div class="card soft-blue" style="text-align:left; margin-top:16px;">
+            <strong style="font-size:13px; color:var(--navy);">📞 Like a Parcel Delivery</strong>
+            <p style="font-size:12px; color:var(--ink-soft); margin-top:4px; line-height:1.5;">Ramesh Kumar (4.85★) is assigned to your order. He will call you before coming to your door.</p>
           </div>
 
-          <h2 id="radarTitle" style="font-size:20px; font-weight:800; margin-top:8px;">Finding a technician nearby...</h2>
-          <p id="radarSub" style="font-size:12.5px; color:var(--muted); margin-top:5px; line-height:1.5;">Checking 4 verified technicians within 3 km of Sector 62.</p>
-
-          <div class="card" style="text-align:left; margin-top:18px;">
-            <div class="row-between" style="font-size:12.5px;">
-              <span style="color:var(--muted);">Technician Status</span>
-              <strong id="radarTimer" style="color:var(--orange);">Connecting...</strong>
-            </div>
-          </div>
-
-          <a class="btn btn-green" style="margin-top:6px;" href="tracking.html">Track Ramesh Kumar →</a>
+          <a class="btn btn-navy" style="margin-top:8px;" href="tracking.html">View Order Status →</a>
         </div>
         <div class="home-indicator"></div>
       </div>
@@ -333,7 +327,8 @@
   let curCat = 'fan';
   let curFaultIdx = 0;
   let mediaAttached = true;
-  let radarInterval = null;
+  let selectedDay = 'Today';
+  let selectedSlot = '2 PM – 5 PM';
 
   function initBooking() {
     const params = new URLSearchParams(location.search);
@@ -391,39 +386,26 @@
     document.getElementById('mediaSub').textContent = mediaAttached ? 'appliance_photo.jpg • Optional' : 'Helps technician carry the exact part';
   }
 
-  function pickSpeed(type, label) {
+  function pickDay(day, label) {
     label.parentElement.querySelectorAll('.fault-card').forEach(c => c.classList.remove('on'));
     label.classList.add('on');
-    document.getElementById('slotChips').style.display = type === 'schedule' ? 'flex' : 'none';
+    selectedDay = day === 'today' ? 'Today' : 'Tomorrow';
   }
 
   function pickSlot(btn) {
     btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
     btn.classList.add('on');
+    selectedSlot = btn.textContent.trim();
   }
 
   function goStep(id) {
-    if (id !== 'bk_radar' && radarInterval) { clearInterval(radarInterval); radarInterval = null; }
     document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
     document.getElementById(id).classList.add('on');
   }
 
-  function startRadar() {
-    goStep('bk_radar');
-    let t = 5;
-    document.getElementById('radarTitle').textContent = 'Finding a technician nearby...';
-    document.getElementById('radarSub').textContent = 'Checking 4 verified technicians within 3 km of Sector 62.';
-    document.getElementById('radarTimer').textContent = 'Connecting...';
-    if (radarInterval) clearInterval(radarInterval);
-    radarInterval = setInterval(() => {
-      t--;
-      if (t <= 2) {
-        document.getElementById('radarTitle').textContent = 'Ramesh Kumar accepted!';
-        document.getElementById('radarSub').textContent = '1.2 km away • Arriving at Flat 402 in 11 minutes.';
-        document.getElementById('radarTimer').textContent = 'Confirmed ✓';
-        clearInterval(radarInterval);
-      }
-    }, 600);
+  function confirmOrder() {
+    document.getElementById('confSub').textContent = `Scheduled for ${selectedDay}, ${selectedSlot} at Flat 402.`;
+    goStep('bk_confirmed');
   }
 
   window.addEventListener('DOMContentLoaded', initBooking);

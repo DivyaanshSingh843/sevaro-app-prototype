@@ -6,46 +6,16 @@
 <title>Sevaro — Track &amp; Pay</title>
 <link rel="stylesheet" href="sevaro-ui.css">
 <style>
-  .map-box {
-    height: 210px;
-    background: linear-gradient(155deg, #DBEAFE, #E2E8F0);
-    position: relative;
-    overflow: hidden;
-    border-bottom: 1px solid var(--line);
+  .timeline { display: flex; flex-direction: column; gap: 12px; }
+  .tl-item { display: flex; gap: 11px; align-items: flex-start; }
+  .tl-dot {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800; flex-shrink: 0; margin-top: 1px;
   }
-  .map-grid {
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(#1E3A8A 1px, transparent 1px);
-    background-size: 16px 16px;
-    opacity: 0.2;
-  }
-  .map-route {
-    position: absolute;
-    left: 62px; top: 58px;
-    width: 196px; height: 84px;
-    border-bottom: 3px dashed var(--navy);
-    border-right: 3px dashed var(--navy);
-    border-bottom-right-radius: 28px;
-    opacity: 0.65;
-  }
-  .pin-home {
-    position: absolute; top: 34px; left: 26px;
-    background: #FFFFFF; border: 1px solid var(--line);
-    padding: 5px 10px; border-radius: 999px;
-    font-size: 11px; font-weight: 800;
-  }
-  .pin-tech {
-    position: absolute; bottom: 34px; right: 28px;
-    background: var(--navy); color: #FFFFFF;
-    padding: 6px 11px; border-radius: 999px;
-    font-size: 11px; font-weight: 800;
-    animation: bikeMove 3s ease-in-out infinite alternate;
-  }
-  @keyframes bikeMove {
-    0% { transform: translate(0, 0); }
-    100% { transform: translate(-22px, -10px); }
-  }
+  .tl-done { background: #DCFCE7; color: #15803D; }
+  .tl-now { background: #FFEDD5; color: #EA580C; }
+  .tl-wait { background: #E2E8F0; color: #64748B; }
   .qr-box {
     width: 132px; height: 132px; margin: 10px auto;
     border-radius: 18px; border: 2px solid var(--line);
@@ -71,44 +41,62 @@
 
       <div id="toast" class="app-toast"><span>✓</span><span id="toastTxt">Done</span></div>
 
-      <!-- STEP 1: ON THE WAY -->
+      <!-- STEP 1: ORDER STATUS (PARCEL DELIVERY STYLE) -->
       <div id="tr_enroute" class="view on" style="top:50px;">
         <div class="app-top solid">
           <a class="back-btn" href="home.html">←</a>
           <div class="app-top-title">
-            <h2>Technician On The Way</h2>
-            <p>Ceiling Fan Repair • Arriving in 11 mins</p>
+            <h2>Order #SVR-8819</h2>
+            <p>Ceiling Fan Repair • Today 2–5 PM</p>
           </div>
+          <span class="pill pill-orange">Out for Visit</span>
         </div>
 
-        <div class="scroll no-nav">
-          <div class="map-box">
-            <div class="map-grid"></div>
-            <div class="map-route"></div>
-            <div class="pin-home">📍 Flat 402</div>
-            <div class="pin-tech">🛵 Ramesh • 1.2 km</div>
+        <div class="scroll no-nav pad">
+          <div class="card soft-blue">
+            <strong style="font-size:13.5px; color:var(--navy);">📞 Technician Calls Before Arriving</strong>
+            <p style="font-size:12px; color:var(--ink-soft); margin-top:3px;">Just like a parcel delivery, Ramesh will call you on your phone before reaching Flat 402.</p>
           </div>
 
-          <div class="pad" style="margin-top:-14px; position:relative; z-index:5;">
-            <div class="card">
-              <div style="display:flex; gap:12px; align-items:center;">
-                <div style="width:46px; height:46px; border-radius:50%; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px;">RK</div>
-                <div style="flex:1;">
-                  <div class="row-between">
-                    <strong style="font-size:15px;">Ramesh Kumar</strong>
-                    <span style="font-size:12px; font-weight:800; color:var(--orange);">⭐ 4.85</span>
-                  </div>
-                  <p style="font-size:11.5px; color:var(--muted);">Gupta Electronics • ID Verified ✓</p>
-                </div>
+          <div class="card">
+            <div class="timeline">
+              <div class="tl-item">
+                <span class="tl-dot tl-done">✓</span>
+                <div><strong style="font-size:13px;">Order Placed</strong><p style="font-size:11px; color:var(--muted);">Today, 09:41 AM • Fixed Rate Locked</p></div>
               </div>
-              <div style="display:flex; gap:8px; margin-top:12px;">
-                <button class="btn btn-outline btn-sm" style="flex:1;" onclick="openSheet('callSheet')">📞 Call Ramesh</button>
-                <a class="btn btn-red btn-sm" href="vault.html#sos">🚨 SOS</a>
+              <div class="tl-item">
+                <span class="tl-dot tl-done">✓</span>
+                <div><strong style="font-size:13px;">Technician Assigned</strong><p style="font-size:11px; color:var(--muted);">Ramesh Kumar • Gupta Electronics</p></div>
+              </div>
+              <div class="tl-item">
+                <span class="tl-dot tl-now">●</span>
+                <div><strong style="font-size:13px; color:var(--orange);">Out for Service Visit</strong><p style="font-size:11px; color:var(--muted);">Slot: Today 2 PM – 5 PM • Will call before arriving</p></div>
+              </div>
+              <div class="tl-item">
+                <span class="tl-dot tl-wait">○</span>
+                <div><strong style="font-size:13px; color:var(--muted);">Repair &amp; Payment at Door</strong><p style="font-size:11px; color:var(--muted);">Share Start Code 8492 when he arrives</p></div>
               </div>
             </div>
-
-            <button class="btn btn-navy" onclick="goTr('tr_start')">Technician Arrived →</button>
           </div>
+
+          <div class="card">
+            <div style="display:flex; gap:12px; align-items:center;">
+              <div style="width:46px; height:46px; border-radius:50%; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px;">RK</div>
+              <div style="flex:1;">
+                <div class="row-between">
+                  <strong style="font-size:15px;">Ramesh Kumar</strong>
+                  <span style="font-size:12px; font-weight:800; color:var(--orange);">⭐ 4.85</span>
+                </div>
+                <p style="font-size:11.5px; color:var(--muted);">Gupta Electronics • ID Verified ✓</p>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:12px;">
+              <button class="btn btn-outline btn-sm" style="flex:1;" onclick="openSheet('callSheet')">📞 Call Ramesh</button>
+              <a class="btn btn-red btn-sm" href="vault.html#sos">🚨 SOS</a>
+            </div>
+          </div>
+
+          <button class="btn btn-navy" onclick="goTr('tr_start')">Ramesh Reached My Door →</button>
         </div>
         <div class="home-indicator"></div>
       </div>
